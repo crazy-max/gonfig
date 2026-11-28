@@ -17,14 +17,13 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
         go_version:
-          - "1.27"
-          - "1.26"
-          - "1.25"
+          - "1.27" # renovate: go-matrix=0
+          - "1.26" # renovate: go-matrix=1
     steps:
       -
         name: Checkout
@@ -38,7 +37,7 @@ jobs:
           GO_VERSION: ${{ matrix.go_version }}
       -
         name: Upload coverage
-        if: ${{ matrix.go_version == '1.27' }}
+        if: ${{ strategy.job-index == 0 }} # Upload from the newest Go line.
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: ./coverage.txt
