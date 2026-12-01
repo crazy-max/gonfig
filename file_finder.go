@@ -2,6 +2,7 @@ package gonfig
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,15 +14,29 @@ type Finder struct {
 	Extensions []string
 }
 
-// Find returns the first regular file among configFile
-// and the paths already registered with Finder.
+// Find returns the first regular file among configFile and the paths already
+// registered with Finder. It skips paths that reference an unset environment
+// variable.
 func (f Finder) Find(configFile string) (string, error) {
 	return findFile(f.getPaths(configFile), false)
 }
 
 func findFile(paths []string, required bool) (string, error) {
 	for _, filePath := range paths {
-		path := os.ExpandEnv(filePath)
+		var missing string
+		path := os.Expand(filePath, func(name string) string {
+			value, ok := os.LookupEnv(name)
+			if !ok && missing == "" {
+				missing = name
+			}
+			return value
+		})
+		if missing != "" {
+			if required {
+				return "", &os.PathError{Op: "find", Path: filePath, Err: fmt.Errorf("environment variable %q is unset", missing)}
+			}
+			continue
+		}
 		info, err := os.Stat(path)
 		if !required && os.IsNotExist(err) {
 			continue
