@@ -3,6 +3,8 @@ package gonfig
 import (
 	"errors"
 	"net"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -397,6 +399,82 @@ func TestFileLoader(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tt.found, found)
 			assert.Equal(t, tt.expected, cfg)
+		})
+	}
+}
+
+func TestFileLoaderRequireExplicitFilename(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	base := filepath.Join(dir, "default")
+	require.NoError(t, os.WriteFile(base+".yml", []byte("name: default\n"), 0600))
+	explicit := filepath.Join(dir, "explicit.yml")
+	require.NoError(t, os.WriteFile(explicit, []byte("name: explicit\n"), 0600))
+	missing := filepath.Join(dir, "missing.yml")
+
+	for _, tt := range []struct {
+		desc     string
+		filename string
+		required bool
+		wantErr  bool
+		wantFile string
+		wantName string
+	}{
+		{
+			desc:     "required file missing with default available",
+			filename: missing,
+			required: true,
+			wantErr:  true,
+		},
+		{
+			desc:     "required whitespace filename skips discovery",
+			filename: " ",
+			required: true,
+			wantErr:  true,
+		},
+		{
+			desc:     "required file exists",
+			filename: explicit,
+			required: true,
+			wantFile: explicit,
+			wantName: "explicit",
+		},
+		{
+			desc:     "no explicit filename uses discovery",
+			required: true,
+			wantFile: base + ".yml",
+			wantName: "default",
+		},
+		{
+			desc:     "optional missing filename falls back",
+			filename: missing,
+			wantFile: base + ".yml",
+			wantName: "default",
+		},
+	} {
+		t.Run(tt.desc, func(t *testing.T) {
+			loader := NewFileLoader(FileLoaderConfig{
+				Filename:                tt.filename,
+				Finder:                  Finder{BasePaths: []string{base}, Extensions: []string{"yml"}},
+				RequireExplicitFilename: tt.required,
+			})
+			var cfg struct{ Name string }
+			found, err := loader.Load(&cfg)
+			if tt.wantErr {
+				var pathErr *os.PathError
+				require.ErrorAs(t, err, &pathErr)
+				assert.Equal(t, tt.filename, pathErr.Path)
+				if tt.filename == missing {
+					require.ErrorIs(t, err, os.ErrNotExist)
+				}
+				assert.False(t, found)
+				assert.Empty(t, loader.GetFilename())
+				return
+			}
+			require.NoError(t, err)
+			assert.True(t, found)
+			assert.Equal(t, tt.wantName, cfg.Name)
+			assert.Equal(t, tt.wantFile, loader.GetFilename())
 		})
 	}
 }

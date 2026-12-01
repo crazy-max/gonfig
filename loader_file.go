@@ -12,8 +12,17 @@ type FileLoader struct {
 
 // FileLoaderConfig loads a configuration from a file.
 type FileLoaderConfig struct {
+	// Filename is the configuration file path to try first.
 	Filename string
-	Finder   Finder
+
+	// Finder supplies default paths to search when Filename is empty or
+	// when the file is missing and RequireExplicitFilename is false.
+	Finder Finder
+
+	// RequireExplicitFilename requires Filename to exist when it is non-empty,
+	// including when it contains only whitespace.
+	// An empty Filename still uses Finder for optional discovery.
+	RequireExplicitFilename bool
 }
 
 // NewFileLoader creates a new Loader fromt the FileLoaderConfig cfg.
@@ -32,7 +41,11 @@ func (l *FileLoader) GetFilename() string {
 func (l *FileLoader) Load(cfg interface{}) (bool, error) {
 	var err error
 
-	l.filename, err = l.cfg.Finder.Find(l.cfg.Filename)
+	if l.cfg.RequireExplicitFilename && l.cfg.Filename != "" {
+		l.filename, err = findFile([]string{l.cfg.Filename}, true)
+	} else {
+		l.filename, err = l.cfg.Finder.Find(l.cfg.Filename)
+	}
 	if err != nil {
 		return false, err
 	}
