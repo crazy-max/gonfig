@@ -7,7 +7,6 @@ import (
 
 	"github.com/crazy-max/gonfig"
 	"github.com/crazy-max/gonfig/contrib/example/config"
-	"github.com/pkg/errors"
 )
 
 func init() {
@@ -32,7 +31,7 @@ func main() {
 		},
 	})
 	if found, err := fileLoader.Load(&cfg); err != nil {
-		log.Fatal(errors.Wrap(err, "Failed to decode configuration from file"))
+		log.Fatalf("Failed to decode configuration from file: %v", err)
 	} else if !found {
 		log.Println("No configuration file found")
 	} else {
@@ -47,7 +46,7 @@ func main() {
 		},
 	})
 	if found, err := flagsLoader.Load(&cfg); err != nil {
-		log.Fatal(errors.Wrap(err, "Failed to decode configuration from flags"))
+		log.Fatal(err)
 	} else if !found {
 		log.Println("No flags found")
 	} else {
@@ -59,7 +58,7 @@ func main() {
 		Prefix: "MYAPP_",
 	})
 	if found, err := envLoader.Load(&cfg); err != nil {
-		log.Fatal(errors.Wrap(err, "Failed to decode configuration from environment variables"))
+		log.Fatal(err)
 	} else if !found {
 		log.Println("No MYAPP_* environment variables defined")
 	} else {
