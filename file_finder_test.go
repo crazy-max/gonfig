@@ -10,25 +10,12 @@ import (
 )
 
 func TestFinder_Find(t *testing.T) {
-	configFile, err := os.CreateTemp("", "gonfig-file-finder-test-*.toml")
-	require.NoError(t, err)
-
-	defer func() {
-		_ = os.Remove(configFile.Name())
-	}()
-
-	dir, err := os.MkdirTemp("", "gonfig-file-finder-test")
-	require.NoError(t, err)
-
-	defer func() {
-		_ = os.RemoveAll(dir)
-	}()
-
-	fooFile, err := os.Create(filepath.Join(dir, "foo.toml"))
-	require.NoError(t, err)
-
-	_, err = os.Create(filepath.Join(dir, "bar.toml"))
-	require.NoError(t, err)
+	dir := t.TempDir()
+	configFile := filepath.Join(dir, "explicit.toml")
+	fooFile := filepath.Join(dir, "foo.toml")
+	for _, path := range []string{configFile, fooFile, filepath.Join(dir, "bar.toml")} {
+		require.NoError(t, os.WriteFile(path, nil, 0o600))
+	}
 
 	type expected struct {
 		error bool
@@ -59,38 +46,38 @@ func TestFinder_Find(t *testing.T) {
 		},
 		{
 			desc:       "found: with config file",
-			configFile: configFile.Name(),
-			expected:   expected{path: configFile.Name()},
+			configFile: configFile,
+			expected:   expected{path: configFile},
 		},
 		{
 			desc:       "found: no config file, first base path",
 			configFile: "",
 			basePaths:  []string{filepath.Join(dir, "foo"), filepath.Join(dir, "bar")},
-			expected:   expected{path: fooFile.Name()},
+			expected:   expected{path: fooFile},
 		},
 		{
 			desc:       "found: no config file, base path",
 			configFile: "",
 			basePaths:  []string{"/my/path/gonfig", "$HOME/my/path/gonfig", filepath.Join(dir, "foo")},
-			expected:   expected{path: fooFile.Name()},
+			expected:   expected{path: fooFile},
 		},
 		{
 			desc:       "device falls back to regular file",
 			configFile: os.DevNull,
 			basePaths:  []string{filepath.Join(dir, "foo")},
-			expected:   expected{path: fooFile.Name()},
+			expected:   expected{path: fooFile},
 		},
 		{
 			desc:       "directory falls back to regular file",
 			configFile: dir,
 			basePaths:  []string{filepath.Join(dir, "foo")},
-			expected:   expected{path: fooFile.Name()},
+			expected:   expected{path: fooFile},
 		},
 		{
 			desc:       "found: config file over base path",
-			configFile: configFile.Name(),
+			configFile: configFile,
 			basePaths:  []string{filepath.Join(dir, "foo"), filepath.Join(dir, "bar")},
-			expected:   expected{path: configFile.Name()},
+			expected:   expected{path: configFile},
 		},
 	}
 
