@@ -75,6 +75,18 @@ func TestFinder_Find(t *testing.T) {
 			expected:   expected{path: fooFile.Name()},
 		},
 		{
+			desc:       "device falls back to regular file",
+			configFile: os.DevNull,
+			basePaths:  []string{filepath.Join(dir, "foo")},
+			expected:   expected{path: fooFile.Name()},
+		},
+		{
+			desc:       "directory falls back to regular file",
+			configFile: dir,
+			basePaths:  []string{filepath.Join(dir, "foo")},
+			expected:   expected{path: fooFile.Name()},
+		},
+		{
 			desc:       "found: config file over base path",
 			configFile: configFile.Name(),
 			basePaths:  []string{filepath.Join(dir, "foo"), filepath.Join(dir, "bar")},

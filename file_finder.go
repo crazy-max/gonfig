@@ -1,6 +1,7 @@
 package gonfig
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -12,7 +13,7 @@ type Finder struct {
 	Extensions []string
 }
 
-// Find returns the first valid existing file among configFile
+// Find returns the first regular file among configFile
 // and the paths already registered with Finder.
 func (f Finder) Find(configFile string) (string, error) {
 	return findFile(f.getPaths(configFile), false)
@@ -21,12 +22,18 @@ func (f Finder) Find(configFile string) (string, error) {
 func findFile(paths []string, required bool) (string, error) {
 	for _, filePath := range paths {
 		path := os.ExpandEnv(filePath)
-		_, err := os.Stat(path)
+		info, err := os.Stat(path)
 		if !required && os.IsNotExist(err) {
 			continue
 		}
 		if err != nil {
 			return "", err
+		}
+		if !info.Mode().IsRegular() {
+			if required {
+				return "", &os.PathError{Op: "find", Path: path, Err: errors.New("not a regular file")}
+			}
+			continue
 		}
 		return filepath.Abs(path)
 	}
