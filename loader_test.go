@@ -421,6 +421,12 @@ func TestFileLoaderRequireExplicitFilename(t *testing.T) {
 		wantName string
 	}{
 		{
+			desc:     "required directory with default available",
+			filename: dir,
+			required: true,
+			wantErr:  true,
+		},
+		{
 			desc:     "required file missing with default available",
 			filename: missing,
 			required: true,

@@ -16,10 +16,10 @@ type FileLoaderConfig struct {
 	Filename string
 
 	// Finder supplies default paths to search when Filename is empty or
-	// when the file is missing and RequireExplicitFilename is false.
+	// when it is missing or not a regular file and RequireExplicitFilename is false.
 	Finder Finder
 
-	// RequireExplicitFilename requires Filename to exist when it is non-empty,
+	// RequireExplicitFilename requires Filename to name a regular file when non-empty,
 	// including when it contains only whitespace.
 	// An empty Filename still uses Finder for optional discovery.
 	RequireExplicitFilename bool
