@@ -472,3 +472,18 @@ func TestFlagLoader(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadersWrapDecodeErrors(t *testing.T) {
+	t.Setenv("GONFIG_DURATION", "invalid")
+	var cfg struct{ Duration textDuration }
+
+	found, err := NewEnvLoader(EnvLoaderConfig{}).Load(&cfg)
+	require.ErrorIs(t, err, errTextDuration)
+	require.ErrorContains(t, err, "failed to decode configuration from environment variables")
+	assert.False(t, found)
+
+	found, err = NewFlagLoader(FlagLoaderConfig{Args: []string{"--duration=invalid"}}).Load(&cfg)
+	require.ErrorIs(t, err, errTextDuration)
+	require.ErrorContains(t, err, "failed to decode configuration from flags")
+	assert.False(t, found)
+}
