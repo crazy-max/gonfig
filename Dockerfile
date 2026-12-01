@@ -3,7 +3,7 @@
 # renovate: datasource=docker depName=golang versioning=docker
 ARG GO_VERSION="1.27"
 # renovate: datasource=github-releases depName=golangci/golangci-lint
-ARG GOLANGCI_LINT_VERSION="v2.14.0"
+ARG GOLANGCI_LINT_VERSION="v2.15.0"
 
 FROM golang:${GO_VERSION}-alpine AS base
 RUN apk add --no-cache gcc git linux-headers musl-dev
