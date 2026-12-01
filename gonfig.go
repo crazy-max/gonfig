@@ -1,10 +1,10 @@
-// Lightweight config handling for Go.
+// Package gonfig provides lightweight configuration handling for Go.
 //
 // This library is heavily inspired by the traefik config package. It offers a simple and
 // performant config handling with:
-// - Configuration files in YAML or TOML format
-// - Environment variables
-// - Flag arguments
+//   - Configuration files in YAML or TOML format
+//   - Environment variables
+//   - Flag arguments
 //
 // Get started:
 //
@@ -68,5 +68,4 @@
 //		b, _ := json.MarshalIndent(cfg, "", "  ")
 //		fmt.Println(string(b))
 //	}
-
 package gonfig
