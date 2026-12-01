@@ -5,6 +5,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -555,6 +556,22 @@ func TestFlagLoader(t *testing.T) {
 			assert.Equal(t, tt.expected, cfg)
 		})
 	}
+}
+
+func TestFileLoaderWrapsDecodeErrorWithDiscoveredPath(t *testing.T) {
+	base := filepath.Join(t.TempDir(), "config")
+	filename := base + ".yml"
+	require.NoError(t, os.WriteFile(filename, []byte("port: invalid\n"), 0o600))
+	loader := NewFileLoader(FileLoaderConfig{
+		Finder: Finder{BasePaths: []string{base}, Extensions: []string{"yaml", "yml"}},
+	})
+	var cfg struct{ Port int }
+	found, err := loader.Load(&cfg)
+	require.ErrorContains(t, err, filename)
+	require.ErrorIs(t, err, strconv.ErrSyntax)
+	var numErr *strconv.NumError
+	require.ErrorAs(t, err, &numErr)
+	assert.False(t, found)
 }
 
 func TestLoadersWrapDecodeErrors(t *testing.T) {

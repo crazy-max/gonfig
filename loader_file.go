@@ -1,6 +1,8 @@
 package gonfig
 
 import (
+	"fmt"
+
 	"github.com/crazy-max/gonfig/file"
 )
 
@@ -55,8 +57,8 @@ func (l *FileLoader) Load(cfg interface{}) (bool, error) {
 		return false, nil
 	}
 
-	if err = file.Decode(l.filename, cfg); err != nil {
-		return false, err
+	if err := file.Decode(l.filename, cfg); err != nil {
+		return false, fmt.Errorf("failed to decode configuration from file %s: %w", l.filename, err)
 	}
 
 	return true, nil
