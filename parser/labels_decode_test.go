@@ -226,6 +226,13 @@ func TestDecodeToNode(t *testing.T) {
 			}},
 		},
 		{
+			desc: "unmatched closing bracket",
+			in: map[string]string{
+				"gonfig.ports]": "80",
+			},
+			expected: expected{error: true},
+		},
+		{
 			desc: "several entries, invalid slice syntax",
 			in: map[string]string{
 				"gonfig.foo.[0].aaa": "bar0",
