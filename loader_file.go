@@ -12,7 +12,8 @@ type FileLoader struct {
 
 // FileLoaderConfig loads a configuration from a file.
 type FileLoaderConfig struct {
-	// Filename is the configuration file path to try first.
+	// Filename is the configuration file path to try first. A path referencing
+	// an unset environment variable is skipped unless RequireExplicitFilename is set.
 	Filename string
 
 	// Finder supplies default paths to search when Filename is empty or

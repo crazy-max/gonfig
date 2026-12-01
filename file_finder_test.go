@@ -113,6 +113,33 @@ func TestFinder_Find(t *testing.T) {
 	}
 }
 
+func TestFindFileEnvironmentExpansion(t *testing.T) {
+	const variable = "GONFIG_TEST_FILE_PREFIX"
+	t.Setenv(variable, "")
+	dir := t.TempDir()
+	config := filepath.Join(dir, "config.yml")
+	fallback := filepath.Join(dir, "fallback.yml")
+	require.NoError(t, os.WriteFile(config, nil, 0o600))
+	require.NoError(t, os.WriteFile(fallback, nil, 0o600))
+
+	candidate := filepath.Join(dir, "${"+variable+"}config.yml")
+	path, err := findFile([]string{candidate}, true)
+	require.NoError(t, err)
+	assert.Equal(t, config, path)
+
+	require.NoError(t, os.Unsetenv(variable))
+	path, err = findFile([]string{candidate, fallback}, false)
+	require.NoError(t, err)
+	assert.Equal(t, fallback, path)
+
+	path, err = findFile([]string{candidate}, true)
+	var pathErr *os.PathError
+	require.ErrorAs(t, err, &pathErr)
+	assert.Equal(t, candidate, pathErr.Path)
+	require.ErrorContains(t, pathErr.Err, variable)
+	assert.Empty(t, path)
+}
+
 func TestFinder_getPaths(t *testing.T) {
 	testCases := []struct {
 		desc       string
