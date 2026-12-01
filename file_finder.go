@@ -15,22 +15,21 @@ type Finder struct {
 // Find returns the first valid existing file among configFile
 // and the paths already registered with Finder.
 func (f Finder) Find(configFile string) (string, error) {
-	paths := f.getPaths(configFile)
+	return findFile(f.getPaths(configFile), false)
+}
 
+func findFile(paths []string, required bool) (string, error) {
 	for _, filePath := range paths {
-		fp := os.ExpandEnv(filePath)
-
-		_, err := os.Stat(fp)
-		if os.IsNotExist(err) {
+		path := os.ExpandEnv(filePath)
+		_, err := os.Stat(path)
+		if !required && os.IsNotExist(err) {
 			continue
 		}
 		if err != nil {
 			return "", err
 		}
-
-		return filepath.Abs(fp)
+		return filepath.Abs(path)
 	}
-
 	return "", nil
 }
 
